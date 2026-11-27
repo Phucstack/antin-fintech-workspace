@@ -26,9 +26,16 @@ export {
   createInitialDatabaseState,
 } from "./seed";
 
+export function getPostgresUrl(): string {
+  return (
+    process.env.DATABASE_URL?.trim() ||
+    process.env.NETLIFY_DATABASE_URL?.trim() ||
+    ""
+  );
+}
+
 export function isPostgresConfigured(): boolean {
-  const url = process.env.DATABASE_URL?.trim();
-  return Boolean(url && url.length > 0);
+  return getPostgresUrl().length > 0;
 }
 
 export function getDbProvider(): "postgres" | "local-atomic-json" {

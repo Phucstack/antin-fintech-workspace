@@ -34,7 +34,9 @@ function isLocalPostgresUrl(urlStr: string): boolean {
 }
 
 function getPool(): Pool {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString =
+    process.env.DATABASE_URL?.trim() ||
+    process.env.NETLIFY_DATABASE_URL?.trim();
   if (!connectionString) {
     throw new Error("DATABASE_URL is not configured for PostgreSQL persistence.");
   }
