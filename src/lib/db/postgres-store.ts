@@ -23,11 +23,23 @@ const PG_ADVISORY_LOCK_KEY = 73202601;
 let poolInstance: Pool | null = null;
 let schemaBootstrapPromise: Promise<void> | null = null;
 
-function isLocalPostgresUrl(urlStr: string): boolean {
+function shouldDisableSsl(urlStr: string): boolean {
   try {
     const parsed = new URL(urlStr);
     const host = parsed.hostname.toLowerCase();
-    return host === "localhost" || host === "127.0.0.1" || host === "::1";
+    // Local development hosts
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+      return true;
+    }
+    // Render internal networking hostnames have no dots (e.g. "dpg-xxx-a")
+    if (!host.includes(".")) {
+      return true;
+    }
+    // Explicit sslmode=disable in connection string
+    if (parsed.searchParams.get("sslmode") === "disable") {
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -41,13 +53,13 @@ function getPool(): Pool {
     throw new Error("DATABASE_URL is not configured for PostgreSQL persistence.");
   }
   if (!poolInstance) {
-    const local = isLocalPostgresUrl(connectionString);
+    const noSsl = shouldDisableSsl(connectionString);
     poolInstance = new Pool({
       connectionString,
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
-      ssl: local ? false : { rejectUnauthorized: false },
+      ssl: noSsl ? false : { rejectUnauthorized: false },
     });
   }
   return poolInstance;

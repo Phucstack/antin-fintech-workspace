@@ -59,10 +59,18 @@ export function isLocalhostUrl(urlStr: string): boolean {
   }
 }
 
+function isCloudEnvironment(): boolean {
+  return (
+    process.env.VERCEL === "1" ||
+    process.env.RENDER === "true" ||
+    process.env.NETLIFY === "true"
+  );
+}
+
 export function resolveGeminiHttpOptions(): { baseUrl?: string } | undefined {
   const configuredBaseUrl = process.env.GOOGLE_GEMINI_BASE_URL?.trim();
   if (
-    process.env.VERCEL === "1" &&
+    isCloudEnvironment() &&
     configuredBaseUrl &&
     isLocalhostUrl(configuredBaseUrl)
   ) {
