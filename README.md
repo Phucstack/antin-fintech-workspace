@@ -2,7 +2,7 @@
 
 **AnTín (An toàn & Tín nhiệm)** là nền tảng không gian làm việc tài chính thế hệ mới hợp nhất **Trợ lý AI Tài chính & Mua sắm**, **Lá chắn Chống Lừa Đảo Đa phương thức**, và **Trung tâm Điều hành An ninh Mạng Fintech SecOps** trong cùng một **Vòng lặp Bảo vệ Khép kín dưới 1 giây**.
 
-- **Liên kết trải nghiệm trực tuyến (Live Demo):** `{{LIVE_VERCEL_URL}}`
+- **Liên kết trải nghiệm trực tuyến (Live Demo):** `https://antin-fintech-workspace.onrender.com`
 - **Khẩu hiệu sản phẩm:** *Human Centered. AI Powered.*
 - **Phạm vi chủ đề cuộc thi:** Đáp ứng đồng thời cả 3 chủ đề trọng tâm: **Trợ lý AI**, **An ninh mạng**, và **Chống lừa đảo**.
 
