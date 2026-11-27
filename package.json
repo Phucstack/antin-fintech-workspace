@@ -1,0 +1,40 @@
+{
+  "name": "antin-fintech-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AnTín — Future Fintech Workspace (Human Centered. AI Powered): Closed-loop AI Consumer Payment/Shopping/Anti-Scam Shield and Fintech SecOps Command Center.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@phosphor-icons/react": "^2.1.7",
+    "motion": "^12.9.0",
+    "next": "^15.3.2",
+    "pg": "^8.14.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.11",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "eslint": "^9.25.0",
+    "eslint-config-next": "^15.3.2",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}
