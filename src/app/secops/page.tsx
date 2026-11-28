@@ -982,8 +982,8 @@ export default function SecOpsWorkspacePage() {
                       </h3>
                       <div className="flex items-center gap-2 font-mono text-[11px]">
                         <span className="rounded-lg border border-hairline bg-surface px-2 py-0.5 text-ink">
-                          {selectedCase.aiTriage.aiEngine === "gemini-2.5-flash"
-                            ? "Gemini 2.5 Flash"
+                          {selectedCase.aiTriage.aiEngine !== "deterministic-fallback"
+                            ? `Gemini AI (${selectedCase.aiTriage.aiEngine})`
                             : "Fallback cục bộ"}
                         </span>
                         <span className="rounded-lg bg-emerald-soft px-2 py-0.5 font-bold tabular-nums text-emerald-brand">

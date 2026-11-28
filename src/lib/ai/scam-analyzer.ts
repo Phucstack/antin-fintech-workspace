@@ -8,10 +8,11 @@ import {
 } from "@/lib/security";
 import type { ScamAnalysisResult, ThreatRule } from "@/lib/types";
 import {
-  clearGeminiError,
+  discoverAvailableFlashModels,
   getCandidateGeminiModels,
   getGeminiClient,
   loadAllowedSampleImage,
+  markWorkingGeminiModel,
   recordGeminiError,
   sanitizeVietnameseCopy,
   stripDataUrlPrefix,
@@ -211,8 +212,7 @@ export async function analyzeScamWithAI(
   });
 
   const gemini = getGeminiClient();
-  let aiEngine: "gemini-2.5-flash" | "deterministic-fallback" =
-    "deterministic-fallback";
+  let aiEngine: string = "deterministic-fallback";
 
   let finalRiskScore = deterministic.riskScore;
   let finalVerdict = deterministic.verdict;
@@ -257,76 +257,91 @@ export async function analyzeScamWithAI(
       }
 
       let response: Awaited<ReturnType<typeof gemini.models.generateContent>> | null = null;
+      let usedModel: string | null = null;
       let lastErr: unknown = null;
-      for (const candidateModel of getCandidateGeminiModels()) {
-        try {
-          response = await withTimeout(
-            gemini.models.generateContent({
-              model: candidateModel,
-              contents: [{ role: "user", parts }],
-              config: {
-                temperature: 0.15,
-                responseMimeType: "application/json",
-                responseSchema: {
-                  type: Type.OBJECT,
-                  properties: {
-                    riskScore: {
-                      type: Type.INTEGER,
-                      description:
-                        "Điểm rủi ro từ 0 (an toàn) đến 100 (lừa đảo chắc chắn)",
-                    },
-                    scamCategory: {
-                      type: Type.STRING,
-                      description: "Phân loại kịch bản lừa đảo bằng tiếng Việt ngắn gọn",
-                    },
-                    headline: {
-                      type: Type.STRING,
-                      description: "Tiêu đề kết luận ngắn gọn dễ hiểu bằng tiếng Việt",
-                    },
-                    summaryVi: {
-                      type: Type.STRING,
-                      description:
-                        "Giải thích chi tiết bằng tiếng Việt vì sao an toàn hoặc rủi ro",
-                    },
-                    redFlags: {
-                      type: Type.ARRAY,
-                      items: {
-                        type: Type.OBJECT,
-                        properties: {
-                          signal: { type: Type.STRING },
-                          severity: {
-                            type: Type.STRING,
-                            enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+      const runWithModels = async (models: string[]) => {
+        for (const candidateModel of models) {
+          try {
+            response = await withTimeout(
+              gemini.models.generateContent({
+                model: candidateModel,
+                contents: [{ role: "user", parts }],
+                config: {
+                  temperature: 0.15,
+                  responseMimeType: "application/json",
+                  responseSchema: {
+                    type: Type.OBJECT,
+                    properties: {
+                      riskScore: {
+                        type: Type.INTEGER,
+                        description:
+                          "Điểm rủi ro từ 0 (an toàn) đến 100 (lừa đảo chắc chắn)",
+                      },
+                      scamCategory: {
+                        type: Type.STRING,
+                        description: "Phân loại kịch bản lừa đảo bằng tiếng Việt ngắn gọn",
+                      },
+                      headline: {
+                        type: Type.STRING,
+                        description: "Tiêu đề kết luận ngắn gọn dễ hiểu bằng tiếng Việt",
+                      },
+                      summaryVi: {
+                        type: Type.STRING,
+                        description:
+                          "Giải thích chi tiết bằng tiếng Việt vì sao an toàn hoặc rủi ro",
+                      },
+                      redFlags: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            signal: { type: Type.STRING },
+                            severity: {
+                              type: Type.STRING,
+                              enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+                            },
+                            evidence: { type: Type.STRING },
+                            explanation: { type: Type.STRING },
                           },
-                          evidence: { type: Type.STRING },
-                          explanation: { type: Type.STRING },
+                          required: ["signal", "severity", "evidence", "explanation"],
                         },
-                        required: ["signal", "severity", "evidence", "explanation"],
+                      },
+                      safeActions: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING },
                       },
                     },
-                    safeActions: {
-                      type: Type.ARRAY,
-                      items: { type: Type.STRING },
-                    },
+                    required: [
+                      "riskScore",
+                      "scamCategory",
+                      "headline",
+                      "summaryVi",
+                      "redFlags",
+                      "safeActions",
+                    ],
                   },
-                  required: [
-                    "riskScore",
-                    "scamCategory",
-                    "headline",
-                    "summaryVi",
-                    "redFlags",
-                    "safeActions",
-                  ],
                 },
-              },
-            }),
-            20_000
-          );
-          clearGeminiError();
-          break;
-        } catch (err) {
-          lastErr = err;
-          recordGeminiError(err);
+              }),
+              20_000
+            );
+            usedModel = candidateModel;
+            markWorkingGeminiModel(candidateModel);
+            return;
+          } catch (err) {
+            lastErr = err;
+            recordGeminiError(err);
+          }
+        }
+      };
+
+      const initialModels = getCandidateGeminiModels();
+      await runWithModels(initialModels);
+      if (!response) {
+        const discovered = (await discoverAvailableFlashModels(gemini)).filter(
+          (m) => !initialModels.includes(m)
+        );
+        if (discovered.length > 0) {
+          await runWithModels(discovered);
         }
       }
 
@@ -334,13 +349,13 @@ export async function analyzeScamWithAI(
         throw lastErr;
       }
 
-      const rawText = response?.text?.trim();
+      const rawText = response ? (response as { text?: string }).text?.trim() : undefined;
       if (rawText) {
         const parsedJson = JSON.parse(rawText);
         const validated = GeminiScamOutputSchema.safeParse(parsedJson);
         if (validated.success) {
           const aiData = validated.data;
-          aiEngine = "gemini-2.5-flash";
+          aiEngine = usedModel || "gemini-3.8-flash";
 
           // Preserve deterministic security floor against prompt injection or matched active rules
           const hasMatchedRule = deterministic.matchedRules.length > 0;

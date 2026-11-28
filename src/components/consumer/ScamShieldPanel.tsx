@@ -653,8 +653,8 @@ export function ScamShieldPanel({
                   className="text-emerald-brand"
                 />
                 <span>
-                  {result.aiEngine === "gemini-2.5-flash"
-                    ? "Gemini 2.5 Flash"
+                  {result.aiEngine && result.aiEngine !== "deterministic-fallback"
+                    ? `Gemini AI (${result.aiEngine})`
                     : "Bộ quy tắc dự phòng cục bộ"}
                 </span>
               </span>

@@ -58,6 +58,8 @@ export interface ExtractedEntities {
   amounts: string[];
 }
 
+export type AiEngineId = "deterministic-fallback" | (string & {});
+
 export interface ScamAnalysisResult {
   id: string;
   inputType: "text" | "url" | "account" | "image" | "composite";
@@ -70,7 +72,7 @@ export interface ScamAnalysisResult {
   redFlags: ScamRedFlag[];
   matchedRules: MatchedRuleHit[];
   safeActions: string[];
-  aiEngine: "gemini-2.5-flash" | "deterministic-fallback";
+  aiEngine: AiEngineId;
   modelLatencyMs: number;
   extractedEntities: ExtractedEntities;
   escalatedCaseId: string | null;
@@ -168,13 +170,13 @@ export interface AssistantChatMessage {
   toolTraces?: AssistantToolTrace[];
   preparedTransfer?: PreparedTransferDraft | null;
   budgetAlert?: string | null;
-  aiEngine?: "gemini-2.5-flash" | "deterministic-fallback";
+  aiEngine?: AiEngineId;
   createdAt: string;
 }
 
 export interface AssistantChatResponse {
   reply: string;
-  aiEngine: "gemini-2.5-flash" | "deterministic-fallback";
+  aiEngine: AiEngineId;
   toolTraces: AssistantToolTrace[];
   preparedTransfer: PreparedTransferDraft | null;
   budgetAlert: string | null;
@@ -208,7 +210,7 @@ export interface AiTriageReport {
   confidenceScore: number;
   recommendedActions: string[];
   proposedRule: ProposedRuleDraft;
-  aiEngine: "gemini-2.5-flash" | "deterministic-fallback";
+  aiEngine: AiEngineId;
   analyzedAt: string;
 }
 
@@ -290,7 +292,7 @@ export interface HealthResponse {
   status: "ok" | "degraded";
   app: string;
   dbProvider: "postgres" | "local-atomic-json";
-  aiProvider: "gemini-2.5-flash" | "deterministic-fallback";
+  aiProvider: AiEngineId;
   geminiConfigured: boolean;
   timestamp: string;
   dbError?: string;

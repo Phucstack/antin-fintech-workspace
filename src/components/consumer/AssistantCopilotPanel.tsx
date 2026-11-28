@@ -298,8 +298,8 @@ export function AssistantCopilotPanel({
                   {!isUser && msg.aiEngine && (
                     <div className="mt-2.5 flex items-center gap-2 text-[11px] text-slate-muted">
                       <span className="rounded-md border border-hairline bg-surface px-2 py-0.5 font-mono">
-                        {msg.aiEngine === "gemini-2.5-flash"
-                          ? "Gemini 2.5 Flash"
+                        {msg.aiEngine !== "deterministic-fallback"
+                          ? `Gemini AI (${msg.aiEngine})`
                           : "Fallback cục bộ"}
                       </span>
                       <span className="font-mono">

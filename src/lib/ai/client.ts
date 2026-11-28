@@ -39,18 +39,59 @@ export function isGeminiConfigured(): boolean {
 }
 
 export function getGeminiModelName(): string {
-  return process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  return process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+}
+
+let cachedWorkingModel: string | null = null;
+let discoveredModelsCache: string[] | null = null;
+
+export function getActiveGeminiModel(): string {
+  return cachedWorkingModel || getGeminiModelName();
+}
+
+export function markWorkingGeminiModel(model: string): void {
+  cachedWorkingModel = model;
+  clearGeminiError();
 }
 
 export function getCandidateGeminiModels(): string[] {
-  const primary = getGeminiModelName();
-  const fallbacks = [
-    primary,
+  const ordered = [
+    cachedWorkingModel,
+    process.env.GEMINI_MODEL?.trim() || null,
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.0-flash",
     "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
+    "gemini-flash-latest",
+    ...(discoveredModelsCache ?? []),
   ];
-  return Array.from(new Set(fallbacks.filter(Boolean)));
+  return Array.from(new Set(ordered.filter((m): m is string => Boolean(m))));
+}
+
+export async function discoverAvailableFlashModels(
+  gemini: GoogleGenAI
+): Promise<string[]> {
+  if (discoveredModelsCache) {
+    return discoveredModelsCache;
+  }
+  try {
+    const pager = await withTimeout(gemini.models.list(), 10_000);
+    const found: string[] = [];
+    for await (const m of pager) {
+      const rawName = (m.name || "").replace(/^models\//, "");
+      if (!rawName.startsWith("gemini-")) continue;
+      if (/embedding|imagen|veo|tts|audio|robotics|aqa/i.test(rawName)) continue;
+      if (/flash/i.test(rawName)) {
+        found.push(rawName);
+      }
+    }
+    // Prefer higher version numbers first (e.g. 3.8 > 3.5 > 3.0 > 2.5)
+    found.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    discoveredModelsCache = found.slice(0, 6);
+    return discoveredModelsCache;
+  } catch {
+    return [];
+  }
 }
 
 let lastGeminiErrorSafe: string | null = null;

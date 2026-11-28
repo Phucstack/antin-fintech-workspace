@@ -23,9 +23,10 @@ import {
   type PreparedTransferDraft,
 } from "@/lib/types";
 import {
-  clearGeminiError,
+  discoverAvailableFlashModels,
   getCandidateGeminiModels,
   getGeminiClient,
+  markWorkingGeminiModel,
   recordGeminiError,
   sanitizeVietnameseCopy,
   withTimeout,
@@ -685,8 +686,7 @@ export async function runConsumerCopilot(params: {
   };
 
   const gemini = getGeminiClient();
-  let aiEngine: "gemini-2.5-flash" | "deterministic-fallback" =
-    "deterministic-fallback";
+  let aiEngine: string = "deterministic-fallback";
   let reply = "";
 
   if (gemini) {
@@ -714,81 +714,96 @@ export async function runConsumerCopilot(params: {
       });
 
       let completedReply = "";
+      let usedModel: string | null = null;
       let lastModelErr: unknown = null;
 
-      for (const model of getCandidateGeminiModels()) {
-        const modelContents: Content[] = [...contents];
-        try {
-          for (let turn = 0; turn < 3; turn++) {
-            const response = await withTimeout(
-              gemini.models.generateContent({
-                model,
-                contents: modelContents,
-                config: {
-                  systemInstruction,
-                  temperature: 0.2,
-                  tools: [{ functionDeclarations: COPILOT_TOOL_DECLARATIONS }],
-                },
-              }),
-              20_000
-            );
-
-            const calls = response.functionCalls;
-            if (calls && calls.length > 0) {
-              const modelContent = response.candidates?.[0]?.content;
-              if (modelContent) {
-                modelContents.push(modelContent);
-              }
-
-              const responseParts: Part[] = [];
-              for (const call of calls) {
-                const name = call.name ?? "unknown";
-                const args =
-                  call.args && typeof call.args === "object"
-                    ? (call.args as Record<string, unknown>)
-                    : {};
-                const toolOutput = await executeCopilotTool(ctx, name, args);
-                responseParts.push({
-                  functionResponse: {
-                    name,
-                    response: { result: toolOutput },
+      const tryModels = async (models: string[]) => {
+        for (const model of models) {
+          const modelContents: Content[] = [...contents];
+          try {
+            for (let turn = 0; turn < 3; turn++) {
+              const response = await withTimeout(
+                gemini.models.generateContent({
+                  model,
+                  contents: modelContents,
+                  config: {
+                    systemInstruction,
+                    temperature: 0.2,
+                    tools: [{ functionDeclarations: COPILOT_TOOL_DECLARATIONS }],
                   },
+                }),
+                20_000
+              );
+
+              const calls = response.functionCalls;
+              if (calls && calls.length > 0) {
+                const modelContent = response.candidates?.[0]?.content;
+                if (modelContent) {
+                  modelContents.push(modelContent);
+                }
+
+                const responseParts: Part[] = [];
+                for (const call of calls) {
+                  const name = call.name ?? "unknown";
+                  const args =
+                    call.args && typeof call.args === "object"
+                      ? (call.args as Record<string, unknown>)
+                      : {};
+                  const toolOutput = await executeCopilotTool(ctx, name, args);
+                  responseParts.push({
+                    functionResponse: {
+                      name,
+                      response: { result: toolOutput },
+                    },
+                  });
+                }
+
+                modelContents.push({
+                  role: "user",
+                  parts: responseParts,
                 });
+                continue;
               }
 
-              modelContents.push({
-                role: "user",
-                parts: responseParts,
-              });
-              continue;
+              completedReply = response.text?.trim() ?? "";
+              break;
             }
 
-            completedReply = response.text?.trim() ?? "";
-            break;
-          }
+            if (!completedReply && ctx.toolTraces.length > 0) {
+              const finalRes = await withTimeout(
+                gemini.models.generateContent({
+                  model,
+                  contents: modelContents,
+                  config: {
+                    systemInstruction,
+                    temperature: 0.2,
+                  },
+                }),
+                20_000
+              );
+              completedReply = finalRes.text?.trim() ?? "";
+            }
 
-          if (!completedReply && ctx.toolTraces.length > 0) {
-            const finalRes = await withTimeout(
-              gemini.models.generateContent({
-                model,
-                contents: modelContents,
-                config: {
-                  systemInstruction,
-                  temperature: 0.2,
-                },
-              }),
-              20_000
-            );
-            completedReply = finalRes.text?.trim() ?? "";
+            if (completedReply) {
+              usedModel = model;
+              markWorkingGeminiModel(model);
+              return;
+            }
+          } catch (err) {
+            lastModelErr = err;
+            recordGeminiError(err);
           }
+        }
+      };
 
-          if (completedReply) {
-            clearGeminiError();
-            break;
-          }
-        } catch (err) {
-          lastModelErr = err;
-          recordGeminiError(err);
+      const initialModels = getCandidateGeminiModels();
+      await tryModels(initialModels);
+      if (!completedReply) {
+        const discovered = (await discoverAvailableFlashModels(gemini)).filter(
+          (m) => !initialModels.includes(m)
+        );
+        if (discovered.length > 0) {
+          await tryModels(discovered);
         }
       }
 
@@ -798,7 +813,7 @@ export async function runConsumerCopilot(params: {
 
       if (completedReply) {
         reply = sanitizeVietnameseCopy(completedReply);
-        aiEngine = "gemini-2.5-flash";
+        aiEngine = usedModel || "gemini-3.8-flash";
       }
     } catch (err) {
       recordGeminiError(err);

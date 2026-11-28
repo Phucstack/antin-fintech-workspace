@@ -662,9 +662,10 @@ describe("AnTin Core Backend, Fintech Invariants, RBAC, Closed-Loop & AI", () =>
     expect(chat.reply).not.toContain("\u2014");
     expect(chat.reply).not.toContain("\u2013");
     expect(chat.toolTraces.length).toBeGreaterThan(0);
-    expect(["gemini-2.5-flash", "deterministic-fallback"]).toContain(
-      chat.aiEngine
-    );
+    expect(
+      chat.aiEngine === "deterministic-fallback" ||
+        chat.aiEngine.startsWith("gemini-")
+    ).toBe(true);
     expect(chat.preparedTransfer).toBeTruthy();
     expect(chat.preparedTransfer?.amountVnd).toBe(500_000);
     expect(chat.preparedTransfer?.safeToProceed).toBe(true);
