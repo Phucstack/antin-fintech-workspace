@@ -84,7 +84,7 @@ Truy cập `https://antin-fintech-workspace.onrender.com/login` (hoặc `http://
 
 ### Kiến trúc Lưu trữ Kép (Dual Persistence)
 AnTín hỗ trợ 2 chế độ lưu trữ liền mạch không cần chỉnh sửa mã nguồn:
-- **Chế độ Production (Neon Postgres):** Khi biến môi trường `DATABASE_URL` được cấu hình, hệ thống dùng `pg` Connection Pool (`max: 5`, tự bật SSL cho máy chủ từ xa), tự động khởi tạo lược đồ bảng (`CREATE TABLE IF NOT EXISTS ...`) và seed dữ liệu chuẩn ngay lần khởi chạy đầu tiên.
+- **Chế độ Production (Cloud PostgreSQL - Render / Neon):** Khi biến môi trường `DATABASE_URL` được cấu hình, hệ thống dùng `pg` Connection Pool (`max: 5`, tự điều chỉnh SSL cho mạng nội bộ Render hoặc máy chủ từ xa), tự động khởi tạo lược đồ bảng (`CREATE TABLE IF NOT EXISTS ...`) và seed dữ liệu chuẩn ngay lần khởi chạy đầu tiên.
 - **Chế độ Cục bộ Không cần Cài đặt (Zero-Setup Local Atomic DB):** Khi bỏ trống `DATABASE_URL`, AnTín tự động khởi tạo cơ sở dữ liệu JSON-WAL nguyên tử tại `./data/antin-local-db.json` với hàng đợi khóa bất đồng bộ trong tiến trình (in-process async mutex) và cơ chế ghi file tạm rồi đổi tên nguyên tử (atomic rename), giúp Ban Giám Khảo giải nén mã nguồn và chạy ngay lập tức mà không phải cài đặt PostgreSQL.
 
 ### Các bước chạy cục bộ
@@ -149,7 +149,7 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 | **Framework Full-stack** | Next.js 15 (App Router) + React 19 + TypeScript 5 | Giao diện SSR/CSR hiệu năng cao và hệ thống API Route Handlers đồng nhất. |
 | **Thiết kế & Giao diện** | Tailwind CSS v4 + Motion (`motion/react`) | Hệ thống thiết kế Sunlit Pearl / Deep Forest Emerald, hỗ trợ Chế độ Sáng/Tối và giảm chuyển động (`useReducedMotion`). |
 | **Lõi Trí tuệ Nhân tạo** | Google Gemini 2.5 Flash (`@google/genai`) | Phân tích đa phương thức ảnh/văn bản JSON Schema, Function Calling 5 công cụ tài chính và tác nhân điều tra SecOps. |
-| **Cơ sở dữ liệu & Lưu trữ** | PostgreSQL (Neon) + Local Atomic JSON-WAL (`pg` / `fs`) | Lưu trữ kép bền vững cho Sổ cái kép, Luật chặn, Hồ sơ SecOps, Sự kiện an ninh và Nhật ký kiểm toán. |
+| **Cơ sở dữ liệu & Lưu trữ** | PostgreSQL (Render / Neon) + Local Atomic JSON-WAL (`pg` / `fs`) | Lưu trữ kép bền vững cho Sổ cái kép, Luật chặn, Hồ sơ SecOps, Sự kiện an ninh và Nhật ký kiểm toán. |
 | **Mật mã & An ninh** | Node.js `crypto` (`scrypt`, `HMAC-SHA256`, `timingSafeEqual`, `SHA-256`) + `zod` | Băm mật khẩu có salt, ký phiên cookie, kiểm tra chữ ký Webhook chống Replay, khóa Idempotency và xác thực lược đồ đầu vào. |
 | **Kiểm thử & Đảm bảo Chất lượng** | Vitest + Playwright (Python) + ESLint 9 | Kiểm thử đơn vị/tích hợp 7 kịch bản lõi và kiểm thử E2E thực tế 14 màn hình. |
 
@@ -170,7 +170,7 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 | `@phosphor-icons/react` | dependencies | `^2.1.7` | MIT | Bộ biểu tượng React hiện đại cho toàn bộ giao diện Consumer và SecOps. |
 | `motion` | dependencies | `^12.9.0` | MIT | Chuyển động giao diện mượt mà có hỗ trợ `useReducedMotion()`. |
 | `next` | dependencies | `^15.3.2` | MIT | Framework React full-stack (App Router, API Routes, tối ưu tải trang). |
-| `pg` | dependencies | `^8.14.1` | MIT | Trình điều khiển PostgreSQL kết nối cơ sở dữ liệu Neon Postgres trên production. |
+| `pg` | dependencies | `^8.14.1` | MIT | Trình điều khiển PostgreSQL kết nối cơ sở dữ liệu PostgreSQL (Render / Neon) trên production. |
 | `qrcode` | dependencies | `^1.5.4` | MIT | Sinh mã QR hỗ trợ trải nghiệm và chia sẻ truy cập nhanh. |
 | `react` | dependencies | `^19.1.0` | MIT | Thư viện lõi xây dựng giao diện người dùng theo thành phần. |
 | `react-dom` | dependencies | `^19.1.0` | MIT | Kết xuất thành phần React trên trình duyệt và máy chủ. |
@@ -216,7 +216,7 @@ antin-fintech-workspace/
 │   └── lib/
 │       ├── ai/                            # Lõi Gemini 2.5 Flash (Vision, Copilot 5 tools, SecOps Investigator)
 │       ├── auth/                          # scrypt, HMAC session cookie, RBAC, sliding-window rate limit
-│       ├── db/                            # Dual persistence (Neon Postgres + Atomic JSON-WAL) & seed/reset
+│       ├── db/                            # Dual persistence (Cloud PostgreSQL + Atomic JSON-WAL) & seed/reset
 │       ├── fintech/                       # Double-Entry Ledger, Idempotency-Key SHA-256, Webhook HMAC-SHA256
 │       └── security/                      # Bộ trích xuất thực thể, động cơ quy tắc tất định, đồ thị truy vết
 ├── tests/

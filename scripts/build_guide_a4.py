@@ -739,7 +739,7 @@ def build_guide_html(live_url: str) -> str:
         </div>
       </div>
       <div class="footer-meta">
-        <span><strong>AnTín - Future Fintech Workspace</strong> | Dual DB: Neon Postgres / Atomic JSON-WAL</span>
+        <span><strong>AnTín - Future Fintech Workspace</strong> | Dual DB: Cloud PostgreSQL / Atomic JSON-WAL</span>
         <span class="mono">Chạy lại từ đầu: bấm "Đặt lại Demo" trên thanh tiêu đề</span>
       </div>
     </footer>

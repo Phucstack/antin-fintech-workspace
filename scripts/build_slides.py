@@ -710,7 +710,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
     </div>
 
     <div class="slide-foot">
-      <span>Kiến trúc hợp nhất 2 vai trò trên cùng một nền tảng dữ liệu nhất quán (Neon Postgres / Atomic JSON-WAL)</span>
+      <span>Kiến trúc hợp nhất 2 vai trò trên cùng một nền tảng dữ liệu nhất quán (Cloud PostgreSQL / Atomic JSON-WAL)</span>
       <span>Closed-Loop Defense</span>
     </div>
   </section>
@@ -1064,7 +1064,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
         <div class="card" style="flex:1;">
           <strong style="font-size:15.5px; color:#0F172A;">Kiến trúc Hybrid sẵn sàng Production</strong>
           <ul style="margin-top:10px; padding-left:18px; font-size:13px; line-height:1.58; color:#475569;">
-            <li><strong>Serverless Vercel + Neon Postgres:</strong> Tự động co giãn theo tải, khởi tạo lược đồ SQL tự động, chi phí vận hành cực thấp cho giai đoạn triển khai thí điểm.</li>
+            <li><strong>Cloud Deployment (Render / Vercel) + PostgreSQL:</strong> Tự động triển khai từ Git, khởi tạo lược đồ SQL tự động, chi phí vận hành cực thấp cho giai đoạn thí điểm.</li>
             <li><strong>Zero-Setup Atomic Local DB:</strong> Cho phép chạy kiểm thử nội bộ hoặc demo ngoại tuyến an toàn mà không cần hạ tầng phức tạp.</li>
             <li><strong>Tách biệt AI &amp; Lõi tài chính:</strong> Dễ dàng thay thế hoặc kết hợp nhiều mô hình AI mà không ảnh hưởng sổ cái kế toán.</li>
           </ul>
@@ -1093,7 +1093,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
               <span class="badge badge-emerald mono">READY LIVE</span>
             </div>
             <p style="font-size:12.5px; color:#334155; margin-top:5px; line-height:1.45;">
-              Đầy đủ Consumer Shield (Vision + Heuristics), Copilot 5 công cụ, Ví Sổ cái kép, SecOps Cockpit, Đồ thị Truy vết SVG, Vòng lặp Khép kín &lt; 1s trên Vercel + Neon Postgres.
+              Đầy đủ Consumer Shield (Vision + Heuristics), Copilot 5 công cụ, Ví Sổ cái kép, SecOps Cockpit, Đồ thị Truy vết SVG, Vòng lặp Khép kín &lt; 1s vận hành trực tuyến trên Cloud + PostgreSQL.
             </p>
           </div>
 
