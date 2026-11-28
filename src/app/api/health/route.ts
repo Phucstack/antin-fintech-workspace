@@ -5,18 +5,27 @@ import type { HealthResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<NextResponse<HealthResponse>> {
-  await seedInitialData();
+export async function GET(): Promise<NextResponse> {
+  let dbError: string | null = null;
+  try {
+    await seedInitialData();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    dbError = msg;
+    console.error("[health] seedInitialData failed:", msg);
+  }
+
   const geminiConfigured = isGeminiConfigured();
 
   const body: HealthResponse = {
-    status: "ok",
+    status: dbError ? "degraded" : "ok",
     app: "AnTín Future Fintech Workspace",
     dbProvider: getDbProvider(),
     aiProvider: geminiConfigured ? "gemini-2.5-flash" : "deterministic-fallback",
     geminiConfigured,
     timestamp: new Date().toISOString(),
+    ...(dbError ? { dbError } : {}),
   };
 
-  return NextResponse.json(body, { status: 200 });
+  return NextResponse.json(body, { status: dbError ? 503 : 200 });
 }

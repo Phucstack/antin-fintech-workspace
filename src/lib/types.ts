@@ -287,12 +287,13 @@ export interface SecOpsDashboardResponse {
 }
 
 export interface HealthResponse {
-  status: "ok";
+  status: "ok" | "degraded";
   app: string;
   dbProvider: "postgres" | "local-atomic-json";
   aiProvider: "gemini-2.5-flash" | "deterministic-fallback";
   geminiConfigured: boolean;
   timestamp: string;
+  dbError?: string;
 }
 
 export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
