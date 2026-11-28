@@ -7,23 +7,31 @@ import type {
   ThreatRule,
 } from "@/lib/types";
 import {
+  clearGeminiError,
+  getCandidateGeminiModels,
   getGeminiClient,
-  getGeminiModelName,
+  recordGeminiError,
   sanitizeVietnameseCopy,
   withTimeout,
 } from "./client";
 
 const GeminiTriageSchema = z.object({
-  rootCauseVi: z.string().min(10).max(900),
-  attackChainSteps: z.array(z.string().min(5).max(300)).min(2).max(6),
-  impactedScopeVi: z.string().min(5).max(500),
-  confidenceScore: z.number().min(50).max(100),
-  recommendedActions: z.array(z.string().min(5).max(300)).min(2).max(5),
+  rootCauseVi: z.string().min(5).transform((s) => s.slice(0, 1000)),
+  attackChainSteps: z
+    .array(z.string().min(3).transform((s) => s.slice(0, 350)))
+    .min(1)
+    .transform((arr) => arr.slice(0, 6)),
+  impactedScopeVi: z.string().min(3).transform((s) => s.slice(0, 600)),
+  confidenceScore: z.number().min(0).max(100),
+  recommendedActions: z
+    .array(z.string().min(3).transform((s) => s.slice(0, 350)))
+    .min(1)
+    .transform((arr) => arr.slice(0, 5)),
   proposedRule: z.object({
     ruleType: z.enum(["account", "domain", "keyword", "velocity", "ip"]),
-    pattern: z.string().min(2).max(160),
+    pattern: z.string().min(2).transform((s) => s.slice(0, 160)),
     severity: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
-    reason: z.string().min(5).max(300),
+    reason: z.string().min(3).transform((s) => s.slice(0, 320)),
   }),
 });
 
@@ -134,59 +142,74 @@ export async function investigateCaseWithAI(params: {
       `<CASE_TELEMETRY>\n${contextJson}\n</CASE_TELEMETRY>`,
     ].join("\n\n");
 
-    const response = await withTimeout(
-      gemini.models.generateContent({
-        model: getGeminiModelName(),
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          temperature: 0.15,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              rootCauseVi: { type: Type.STRING },
-              attackChainSteps: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
-              },
-              impactedScopeVi: { type: Type.STRING },
-              confidenceScore: { type: Type.INTEGER },
-              recommendedActions: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
-              },
-              proposedRule: {
+    let response: Awaited<ReturnType<typeof gemini.models.generateContent>> | null = null;
+    let lastErr: unknown = null;
+    for (const candidateModel of getCandidateGeminiModels()) {
+      try {
+        response = await withTimeout(
+          gemini.models.generateContent({
+            model: candidateModel,
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            config: {
+              temperature: 0.15,
+              responseMimeType: "application/json",
+              responseSchema: {
                 type: Type.OBJECT,
                 properties: {
-                  ruleType: {
-                    type: Type.STRING,
-                    enum: ["account", "domain", "keyword", "velocity", "ip"],
+                  rootCauseVi: { type: Type.STRING },
+                  attackChainSteps: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING },
                   },
-                  pattern: { type: Type.STRING },
-                  severity: {
-                    type: Type.STRING,
-                    enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+                  impactedScopeVi: { type: Type.STRING },
+                  confidenceScore: { type: Type.INTEGER },
+                  recommendedActions: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING },
                   },
-                  reason: { type: Type.STRING },
+                  proposedRule: {
+                    type: Type.OBJECT,
+                    properties: {
+                      ruleType: {
+                        type: Type.STRING,
+                        enum: ["account", "domain", "keyword", "velocity", "ip"],
+                      },
+                      pattern: { type: Type.STRING },
+                      severity: {
+                        type: Type.STRING,
+                        enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+                      },
+                      reason: { type: Type.STRING },
+                    },
+                    required: ["ruleType", "pattern", "severity", "reason"],
+                  },
                 },
-                required: ["ruleType", "pattern", "severity", "reason"],
+                required: [
+                  "rootCauseVi",
+                  "attackChainSteps",
+                  "impactedScopeVi",
+                  "confidenceScore",
+                  "recommendedActions",
+                  "proposedRule",
+                ],
               },
             },
-            required: [
-              "rootCauseVi",
-              "attackChainSteps",
-              "impactedScopeVi",
-              "confidenceScore",
-              "recommendedActions",
-              "proposedRule",
-            ],
-          },
-        },
-      }),
-      20_000
-    );
+          }),
+          20_000
+        );
+        clearGeminiError();
+        break;
+      } catch (err) {
+        lastErr = err;
+        recordGeminiError(err);
+      }
+    }
 
-    const rawText = response.text?.trim();
+    if (!response && lastErr) {
+      throw lastErr;
+    }
+
+    const rawText = response?.text?.trim();
     if (!rawText) {
       return fallback;
     }
@@ -212,7 +235,8 @@ export async function investigateCaseWithAI(params: {
       aiEngine: "gemini-2.5-flash",
       analyzedAt: new Date().toISOString(),
     };
-  } catch {
+  } catch (err) {
+    recordGeminiError(err);
     return fallback;
   }
 }

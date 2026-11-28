@@ -42,6 +42,38 @@ export function getGeminiModelName(): string {
   return process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
 }
 
+export function getCandidateGeminiModels(): string[] {
+  const primary = getGeminiModelName();
+  const fallbacks = [
+    primary,
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+  ];
+  return Array.from(new Set(fallbacks.filter(Boolean)));
+}
+
+let lastGeminiErrorSafe: string | null = null;
+
+export function recordGeminiError(err: unknown): void {
+  const raw = err instanceof Error ? err.message : String(err);
+  const redacted = raw
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[REDACTED]")
+    .replace(/key=[^&\s]+/gi, "key=[REDACTED]")
+    .replace(/\s+/g, " ")
+    .trim();
+  lastGeminiErrorSafe = redacted.slice(0, 220);
+  console.warn("[ai] Gemini call failed:", lastGeminiErrorSafe);
+}
+
+export function clearGeminiError(): void {
+  lastGeminiErrorSafe = null;
+}
+
+export function getLastGeminiError(): string | null {
+  return lastGeminiErrorSafe;
+}
+
 const DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com";
 
 export function isLocalhostUrl(urlStr: string): boolean {

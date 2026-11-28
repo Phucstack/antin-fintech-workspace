@@ -294,6 +294,7 @@ export interface HealthResponse {
   geminiConfigured: boolean;
   timestamp: string;
   dbError?: string;
+  aiLastError?: string;
 }
 
 export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {

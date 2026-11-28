@@ -8,9 +8,11 @@ import {
 } from "@/lib/security";
 import type { ScamAnalysisResult, ThreatRule } from "@/lib/types";
 import {
+  clearGeminiError,
+  getCandidateGeminiModels,
   getGeminiClient,
-  getGeminiModelName,
   loadAllowedSampleImage,
+  recordGeminiError,
   sanitizeVietnameseCopy,
   stripDataUrlPrefix,
   withTimeout,
@@ -18,20 +20,23 @@ import {
 
 const GeminiScamOutputSchema = z.object({
   riskScore: z.number().min(0).max(100),
-  scamCategory: z.string().min(1).max(160),
-  headline: z.string().min(1).max(200),
-  summaryVi: z.string().min(1).max(1000),
+  scamCategory: z.string().min(1).transform((s) => s.slice(0, 160)),
+  headline: z.string().min(1).transform((s) => s.slice(0, 200)),
+  summaryVi: z.string().min(1).transform((s) => s.slice(0, 1200)),
   redFlags: z
     .array(
       z.object({
-        signal: z.string().min(1).max(160),
+        signal: z.string().min(1).transform((s) => s.slice(0, 160)),
         severity: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
-        evidence: z.string().min(1).max(200),
-        explanation: z.string().min(1).max(400),
+        evidence: z.string().min(1).transform((s) => s.slice(0, 240)),
+        explanation: z.string().min(1).transform((s) => s.slice(0, 500)),
       })
     )
-    .max(6),
-  safeActions: z.array(z.string().min(1).max(280)).min(1).max(5),
+    .transform((arr) => arr.slice(0, 6)),
+  safeActions: z
+    .array(z.string().min(1).transform((s) => s.slice(0, 320)))
+    .min(1)
+    .transform((arr) => arr.slice(0, 5)),
 });
 
 export interface AnalyzeScamParams {
@@ -251,70 +256,85 @@ export async function analyzeScamWithAI(
         });
       }
 
-      const response = await withTimeout(
-        gemini.models.generateContent({
-          model: getGeminiModelName(),
-          contents: [{ role: "user", parts }],
-          config: {
-            temperature: 0.15,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                riskScore: {
-                  type: Type.INTEGER,
-                  description:
-                    "Điểm rủi ro từ 0 (an toàn) đến 100 (lừa đảo chắc chắn)",
-                },
-                scamCategory: {
-                  type: Type.STRING,
-                  description: "Phân loại kịch bản lừa đảo bằng tiếng Việt ngắn gọn",
-                },
-                headline: {
-                  type: Type.STRING,
-                  description: "Tiêu đề kết luận ngắn gọn dễ hiểu bằng tiếng Việt",
-                },
-                summaryVi: {
-                  type: Type.STRING,
-                  description:
-                    "Giải thích chi tiết bằng tiếng Việt vì sao an toàn hoặc rủi ro",
-                },
-                redFlags: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      signal: { type: Type.STRING },
-                      severity: {
-                        type: Type.STRING,
-                        enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
-                      },
-                      evidence: { type: Type.STRING },
-                      explanation: { type: Type.STRING },
+      let response: Awaited<ReturnType<typeof gemini.models.generateContent>> | null = null;
+      let lastErr: unknown = null;
+      for (const candidateModel of getCandidateGeminiModels()) {
+        try {
+          response = await withTimeout(
+            gemini.models.generateContent({
+              model: candidateModel,
+              contents: [{ role: "user", parts }],
+              config: {
+                temperature: 0.15,
+                responseMimeType: "application/json",
+                responseSchema: {
+                  type: Type.OBJECT,
+                  properties: {
+                    riskScore: {
+                      type: Type.INTEGER,
+                      description:
+                        "Điểm rủi ro từ 0 (an toàn) đến 100 (lừa đảo chắc chắn)",
                     },
-                    required: ["signal", "severity", "evidence", "explanation"],
+                    scamCategory: {
+                      type: Type.STRING,
+                      description: "Phân loại kịch bản lừa đảo bằng tiếng Việt ngắn gọn",
+                    },
+                    headline: {
+                      type: Type.STRING,
+                      description: "Tiêu đề kết luận ngắn gọn dễ hiểu bằng tiếng Việt",
+                    },
+                    summaryVi: {
+                      type: Type.STRING,
+                      description:
+                        "Giải thích chi tiết bằng tiếng Việt vì sao an toàn hoặc rủi ro",
+                    },
+                    redFlags: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        properties: {
+                          signal: { type: Type.STRING },
+                          severity: {
+                            type: Type.STRING,
+                            enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+                          },
+                          evidence: { type: Type.STRING },
+                          explanation: { type: Type.STRING },
+                        },
+                        required: ["signal", "severity", "evidence", "explanation"],
+                      },
+                    },
+                    safeActions: {
+                      type: Type.ARRAY,
+                      items: { type: Type.STRING },
+                    },
                   },
-                },
-                safeActions: {
-                  type: Type.ARRAY,
-                  items: { type: Type.STRING },
+                  required: [
+                    "riskScore",
+                    "scamCategory",
+                    "headline",
+                    "summaryVi",
+                    "redFlags",
+                    "safeActions",
+                  ],
                 },
               },
-              required: [
-                "riskScore",
-                "scamCategory",
-                "headline",
-                "summaryVi",
-                "redFlags",
-                "safeActions",
-              ],
-            },
-          },
-        }),
-        20_000
-      );
+            }),
+            20_000
+          );
+          clearGeminiError();
+          break;
+        } catch (err) {
+          lastErr = err;
+          recordGeminiError(err);
+        }
+      }
 
-      const rawText = response.text?.trim();
+      if (!response && lastErr) {
+        throw lastErr;
+      }
+
+      const rawText = response?.text?.trim();
       if (rawText) {
         const parsedJson = JSON.parse(rawText);
         const validated = GeminiScamOutputSchema.safeParse(parsedJson);
@@ -358,8 +378,9 @@ export async function analyzeScamWithAI(
           finalSafeActions = aiData.safeActions.map(sanitizeVietnameseCopy);
         }
       }
-    } catch {
+    } catch (err) {
       // Fall back cleanly to deterministic assessment without leaking error secrets
+      recordGeminiError(err);
       aiEngine = "deterministic-fallback";
     }
   }

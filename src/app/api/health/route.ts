@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isGeminiConfigured } from "@/lib/ai";
+import { getLastGeminiError, isGeminiConfigured } from "@/lib/ai";
 import { getDbProvider, seedInitialData } from "@/lib/db";
 import type { HealthResponse } from "@/lib/types";
 
@@ -16,6 +16,7 @@ export async function GET(): Promise<NextResponse> {
   }
 
   const geminiConfigured = isGeminiConfigured();
+  const aiLastError = getLastGeminiError();
 
   const body: HealthResponse = {
     status: dbError ? "degraded" : "ok",
@@ -25,6 +26,7 @@ export async function GET(): Promise<NextResponse> {
     geminiConfigured,
     timestamp: new Date().toISOString(),
     ...(dbError ? { dbError } : {}),
+    ...(aiLastError ? { aiLastError } : {}),
   };
 
   return NextResponse.json(body, { status: dbError ? 503 : 200 });
