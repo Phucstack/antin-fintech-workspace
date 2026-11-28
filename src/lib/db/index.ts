@@ -26,6 +26,12 @@ export {
   createInitialDatabaseState,
 } from "./seed";
 
+/**
+ * Tracks whether Postgres was attempted and failed, so we can fall back
+ * to local-atomic-json for the rest of the process lifetime.
+ */
+let pgFailed = false;
+
 export function getPostgresUrl(): string {
   return (
     process.env.DATABASE_URL?.trim() ||
@@ -38,38 +44,52 @@ export function isPostgresConfigured(): boolean {
   return getPostgresUrl().length > 0;
 }
 
+function shouldUsePostgres(): boolean {
+  return isPostgresConfigured() && !pgFailed;
+}
+
 export function getDbProvider(): "postgres" | "local-atomic-json" {
-  return isPostgresConfigured() ? "postgres" : "local-atomic-json";
+  return shouldUsePostgres() ? "postgres" : "local-atomic-json";
+}
+
+async function withPgFallback<T>(
+  pgFn: () => Promise<T>,
+  localFn: () => Promise<T>,
+): Promise<T> {
+  if (!shouldUsePostgres()) {
+    return localFn();
+  }
+  try {
+    return await pgFn();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(
+      `[db] PostgreSQL failed, falling back to local-atomic-json: ${msg}`,
+    );
+    pgFailed = true;
+    return localFn();
+  }
 }
 
 export async function readDbState(): Promise<DatabaseState> {
-  if (isPostgresConfigured()) {
-    return pgReadState();
-  }
-  return localReadState();
+  return withPgFallback(pgReadState, localReadState);
 }
 
 export async function mutateDbState<T>(
-  mutator: (state: DatabaseState) => Promise<T> | T
+  mutator: (state: DatabaseState) => Promise<T> | T,
 ): Promise<T> {
-  if (isPostgresConfigured()) {
-    return pgMutateState(mutator);
-  }
-  return localMutateState(mutator);
+  return withPgFallback(
+    () => pgMutateState(mutator),
+    () => localMutateState(mutator),
+  );
 }
 
 export async function seedInitialData(): Promise<DatabaseState> {
-  if (isPostgresConfigured()) {
-    return pgSeedInitialData();
-  }
-  return localSeedInitialData();
+  return withPgFallback(pgSeedInitialData, localSeedInitialData);
 }
 
 export async function resetDemoData(): Promise<DatabaseState> {
-  if (isPostgresConfigured()) {
-    return pgResetDemoData();
-  }
-  return localResetDemoData();
+  return withPgFallback(pgResetDemoData, localResetDemoData);
 }
 
 export function generateId(prefix: string): string {
