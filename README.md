@@ -61,7 +61,7 @@ AnTín xóa bỏ khoảng cách giữa người dùng cuối và trung tâm an n
 
 ## 3. Tài khoản Dùng thử cho Ban Giám Khảo & Kịch bản Kiểm thử 3 Phút
 
-Truy cập `{{LIVE_VERCEL_URL}}/login` (hoặc `http://localhost:3000/login` khi chạy cục bộ). Trang đăng nhập tích hợp sẵn nút **Vào nhanh 1 chạm** cho cả hai vai trò:
+Truy cập `https://antin-fintech-workspace.onrender.com/login` (hoặc `http://localhost:3000/login` khi chạy cục bộ). Trang đăng nhập tích hợp sẵn nút **Vào nhanh 1 chạm** cho cả hai vai trò:
 
 | Vai trò | Họ tên hiển thị | Email đăng nhập | Mật khẩu | Không gian truy cập |
 | :--- | :--- | :--- | :--- | :--- |
@@ -117,18 +117,27 @@ python tests/e2e/verify_local.py
 
 ---
 
-## 5. Hướng dẫn Triển khai Trực tuyến (Vercel + Neon Postgres)
+## 5. Hướng dẫn Triển khai Trực tuyến
 
-1. Đẩy mã nguồn lên kho GitHub/GitLab hoặc dùng `vercel` CLI tại thư mục dự án.
-2. Tạo một cơ sở dữ liệu PostgreSQL trên **Neon** (hoặc bật tích hợp Neon Postgres ngay trong Vercel Marketplace) và lấy chuỗi kết nối `DATABASE_URL`.
-3. Trong **Vercel Project Settings -> Environment Variables**, khai báo các biến sau:
+AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel, Netlify, v.v.) kết hợp PostgreSQL từ xa.
+
+### Phương án A: Render (Hiện tại)
+1. Đẩy mã nguồn lên kho GitHub. Tạo **Web Service** trên [render.com](https://render.com) trỏ vào kho vừa tạo.
+2. Tạo **PostgreSQL** trên Render (hoặc Neon) và lấy chuỗi kết nối `DATABASE_URL` (Internal URL cho cùng Render Region).
+3. Trong **Render Dashboard -> Environment**, khai báo:
    - `GEMINI_API_KEY`: Khóa API Google AI Studio cho Gemini 2.5 Flash.
    - `GEMINI_MODEL`: `gemini-2.5-flash`
-   - `DATABASE_URL`: Chuỗi kết nối Neon PostgreSQL (`postgresql://...`).
+   - `DATABASE_URL`: Chuỗi kết nối PostgreSQL (`postgresql://...`).
    - `AUTH_SESSION_SECRET`: Chuỗi ngẫu nhiên bảo mật tối thiểu 32 ký tự.
    - `WEBHOOK_HMAC_SECRET`: Chuỗi bí mật ký HMAC-SHA256 cho cổng webhook.
-   - `NEXT_PUBLIC_APP_URL`: URL công khai của ứng dụng sau khi triển khai.
-4. Triển khai dự án (`vercel --prod` hoặc đẩy nhánh chính). Hệ thống tự động khởi tạo bảng SQL và dữ liệu mẫu ngay khi nhận yêu cầu đầu tiên tới `/api/health` hoặc trang chủ.
+   - `NEXT_PUBLIC_APP_URL`: URL công khai (VD: `https://antin-fintech-workspace.onrender.com`).
+4. Render tự động build (`npm run build`) và khởi chạy (`npm start`). Hệ thống tự khởi tạo bảng SQL và dữ liệu mẫu ngay khi nhận yêu cầu đầu tiên.
+
+### Phương án B: Vercel + Neon Postgres
+1. Đẩy mã nguồn lên kho GitHub/GitLab hoặc dùng `vercel` CLI tại thư mục dự án.
+2. Tạo cơ sở dữ liệu PostgreSQL trên **Neon** (hoặc bật tích hợp Neon Postgres ngay trong Vercel Marketplace) và lấy chuỗi kết nối `DATABASE_URL`.
+3. Trong **Vercel Project Settings -> Environment Variables**, khai báo các biến tương tự Phương án A.
+4. Triển khai dự án (`vercel --prod` hoặc đẩy nhánh chính).
 
 ---
 
