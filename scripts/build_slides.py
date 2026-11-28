@@ -514,7 +514,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
         <img src="{hero_img}" alt="AnTín Future Fintech Workspace" />
         <div class="s1-hero-cap">
           <span><strong>2 Không gian Hợp nhất:</strong> Consumer Shield + SecOps Cockpit</span>
-          <span class="mono" style="color:#34D399;">Gemini 2.5 Flash</span>
+          <span class="mono" style="color:#34D399;">Gemini 3.5 Flash</span>
         </div>
       </div>
     </div>
@@ -655,7 +655,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
         <text x="318" y="84" font-size="15.5" font-weight="800" fill="#0F172A">AI Điều tra &amp; Đồ thị</text>
         <text x="318" y="108" font-size="12.5" fill="#475569">SecOps mở hồ sơ, soi Đồ thị</text>
         <text x="318" y="126" font-size="12.5" fill="#475569">truy vết IP/Thiết bị/STK và</text>
-        <text x="318" y="144" font-size="12.5" fill="#475569">chạy Gemini 2.5 Flash Triage.</text>
+        <text x="318" y="144" font-size="12.5" fill="#475569">chạy Gemini 3.5 Flash Triage.</text>
         <rect x="318" y="158" width="213" height="24" rx="6" fill="#ECFDF5"/>
         <text x="328" y="174" font-size="11" font-weight="700" fill="#047857" font-family="JetBrains Mono, monospace">Tự động tổng hợp Proposed Rule</text>
 
@@ -738,7 +738,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
         <div class="card" style="padding:13px 16px;">
           <strong style="font-size:13.5px; color:#0F172A;">Quét Đa phương thức (SMS, URL, STK, Ảnh biên lai/QR)</strong>
           <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.45;">
-            Gemini 2.5 Flash Vision phân tích ảnh biên lai giả mạo, tự động trích xuất STK/tên miền/số tiền, giải thích rõ từng dấu hiệu bất thường và hỗ trợ <strong>Báo cáo 1 chạm</strong> về Đội Fintech SecOps.
+            Gemini 3.5 Flash Vision phân tích ảnh biên lai giả mạo, tự động trích xuất STK/tên miền/số tiền, giải thích rõ từng dấu hiệu bất thường và hỗ trợ <strong>Báo cáo 1 chạm</strong> về Đội Fintech SecOps.
           </p>
         </div>
       </div>
@@ -790,7 +790,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
         <div class="card" style="padding:13px 16px;">
           <strong style="font-size:13.5px; color:#0F172A;">Điều tra AI &amp; Mô phỏng Tấn công An toàn (1 chạm)</strong>
           <p style="font-size:12px; color:#475569; margin-top:4px; line-height:1.45;">
-            Chạy Gemini 2.5 Flash dựng nguyên nhân gốc rễ, mức độ rủi ro và sinh sẵn mẫu luật chặn phê duyệt 1 chạm. Tích hợp 3 kịch bản mô phỏng an toàn (Replay Attack HMAC, Brute-Force API, Đợt lừa đảo Shipper).
+            Chạy Gemini 3.5 Flash dựng nguyên nhân gốc rễ, mức độ rủi ro và sinh sẵn mẫu luật chặn phê duyệt 1 chạm. Tích hợp 3 kịch bản mô phỏng an toàn (Replay Attack HMAC, Brute-Force API, Đợt lừa đảo Shipper).
           </p>
         </div>
       </div>
@@ -825,7 +825,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
     {slide_header("Kiến trúc AI Thực thụ | Tách biệt AI Suy luận & Lõi Tài chính Tất định", 6)}
 
     <div>
-      <h1 class="slide-h1">Không phải vỏ bọc Chat: 3 luồng Gemini 2.5 Flash có rào chắn an toàn</h1>
+      <h1 class="slide-h1">Không phải vỏ bọc Chat: 3 luồng Gemini 3.5 Flash có rào chắn an toàn</h1>
       <p class="subtitle">AI đảm nhiệm suy luận đa phương thức, gọi công cụ và điều tra; mọi quyết định ghi sổ tiền và chặn luật đều do Lõi Tất định bảo chứng.</p>
     </div>
 
@@ -882,7 +882,7 @@ def build_deck_html(live_url: str, screenshots_dir: Path) -> str:
 
     <div class="slide-foot">
       <span>Thiết kế Defense-in-Depth cho AI tài chính: Tận dụng sức mạnh hiểu ngữ cảnh của LLM nhưng khóa chặt kỷ luật nghiệp vụ</span>
-      <span>Gemini 2.5 Flash Core</span>
+      <span>Gemini 3.5 Flash Core</span>
     </div>
   </section>
 

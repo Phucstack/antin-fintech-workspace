@@ -67,13 +67,13 @@ ACTS: list[ActSpec] = [
         slug="act2_consumer_shield",
         narration=(
             "Tại Không gian Người dùng, ví hai mươi bốn triệu năm trăm nghìn đồng luôn cân bằng Sổ cái kép Nợ bằng Có. "
-            "Thử Lá chắn Đa phương thức với ảnh biên lai giả mạo, Gemini 2.5 Flash Vision đọc trực tiếp ảnh và lập tức cảnh báo nguy hiểm. "
+            "Thử Lá chắn Đa phương thức với ảnh biên lai giả mạo, Gemini 3.5 Flash Vision đọc trực tiếp ảnh và lập tức cảnh báo nguy hiểm. "
             "Tiếp theo, với số tài khoản lừa đảo mới 6677889900 chưa có trong danh sách chặn, "
             "AnTín phát hiện hàng loạt dấu hiệu bất thường và cho phép bấm báo cáo một chạm gửi hồ sơ về Đội ngũ Fintech SecOps."
         ),
         subtitle_lines=[
             "Ví Sổ Cái Kép cân bằng (Nợ = Có) với số dư khởi tạo 24.500.000 VND",
-            "Gemini 2.5 Flash Vision quét trực tiếp ảnh chụp biên lai chuyển khoản giả mạo",
+            "Gemini 3.5 Flash Vision quét trực tiếp ảnh chụp biên lai chuyển khoản giả mạo",
             "Phát hiện kịch bản STK lừa đảo mới 6677889900 và gửi Báo cáo 1 chạm về Fintech SecOps",
         ],
     ),
@@ -98,13 +98,13 @@ ACTS: list[ActSpec] = [
         narration=(
             "Kiểm chứng phân quyền RBAC: khi tài khoản khách hàng mở trang SecOps, máy chủ lập tức chặn bằng mã 403 Forbidden và ghi nhật ký vượt quyền. "
             "Chuyển một chạm sang chuyên viên Trần Quốc Bảo, hồ sơ 6677889900 đã hiện ngay đầu hàng đợi. "
-            "Bấm Chạy AI Điều tra, Gemini 2.5 Flash phân tích nguyên nhân gốc rễ và đề xuất sẵn mẫu luật chặn. "
+            "Bấm Chạy AI Điều tra, Gemini 3.5 Flash phân tích nguyên nhân gốc rễ và đề xuất sẵn mẫu luật chặn. "
             "Một cú bấm Phê duyệt và Phát hành Luật toàn hệ thống, luật mới bật ngay lập tức kèm Nhật ký Kiểm toán. "
             "Chuyên viên đồng thời mô phỏng tấn công Replay Attack HMAC và soi cụm liên kết IP, thiết bị, tài khoản trên Đồ thị Truy vết tương tác."
         ),
         subtitle_lines=[
             "Bảo vệ phân quyền RBAC Fail-Closed: Khách hàng truy cập /secops bị chặn HTTP 403",
-            "SecOps Trần Quốc Bảo mở hồ sơ 6677889900 -> Chạy AI Điều tra (Gemini 2.5 Flash)",
+            "SecOps Trần Quốc Bảo mở hồ sơ 6677889900 -> Chạy AI Điều tra (Gemini 3.5 Flash)",
             "Phê duyệt & Phát hành Luật 1 chạm toàn hệ thống + Ghi Nhật ký Kiểm toán bất biến",
             "Mô phỏng Replay Attack HMAC & Soi Đồ thị Truy vết Liên đới SVG trực quan",
         ],
@@ -686,7 +686,7 @@ def record_all_acts(
                         name="Lập lệnh chuyển 500.000đ thanh toán tiền điện cho EVN Hà Nội",
                     ),
                 )
-            page3.get_by_text("Phiếu Lệnh Thanh Toán Chờ Xác Nhận").wait_for(state="visible", timeout=12000)
+            page3.get_by_text("Phiếu Lệnh Thanh Toán Chờ Xác Nhận", exact=True).first.wait_for(state="visible", timeout=15000)
             page3.wait_for_timeout(1600)
             smooth_scroll(page3, 480, steps=10, step_ms=40)
             maybe_capture(page3, screenshots_dir, "slide-consumer-copilot.png")
@@ -712,7 +712,7 @@ def record_all_acts(
                 timeout=20000,
             ):
                 smooth_click(page3, page3.get_by_role("button", name="Thực hiện chuyển tiền an toàn"))
-            page3.get_by_text("GIAO DỊCH BỊ CHẶN CỨNG").wait_for(state="visible", timeout=8000)
+            page3.get_by_text("GIAO DỊCH BỊ CHẶN CỨNG").first.wait_for(state="visible", timeout=10000)
             page3.wait_for_timeout(2000)
             rem = max(0.5, (audio_durations[2] + 0.4) - (time.monotonic() - t0))
             page3.wait_for_timeout(int(min(rem, 4.0) * 1000))
@@ -749,7 +749,7 @@ def record_all_acts(
                 timeout=40000,
             ):
                 smooth_click(page4, page4.locator("button", has_text="Chạy AI Điều tra").first)
-            page4.get_by_text("Báo cáo Điều tra AI").wait_for(state="visible", timeout=15000)
+            page4.get_by_text("Báo cáo Điều tra AI", exact=True).first.wait_for(state="visible", timeout=15000)
             page4.wait_for_timeout(1600)
             smooth_scroll(page4, 240, steps=10, step_ms=40)
             maybe_capture(page4, screenshots_dir, "slide-secops-cockpit.png")
@@ -764,7 +764,7 @@ def record_all_acts(
                     page4,
                     page4.get_by_role("button", name="Phê duyệt & Phát hành Luật toàn hệ thống"),
                 )
-            page4.get_by_text("Đã phát hành luật").wait_for(state="visible", timeout=10000)
+            page4.get_by_text("Đã phát hành luật").first.wait_for(state="visible", timeout=10000)
             page4.wait_for_timeout(1600)
 
             # Trigger HMAC Replay Attack simulation
@@ -817,8 +817,8 @@ def record_all_acts(
                 timeout=40000,
             ):
                 smooth_click(page5, page5.get_by_role("button", name="Phân tích mức độ an toàn ngay"))
-            page5.get_by_text("ĐÃ CHẶN TỨC THÌ").first.wait_for(state="visible", timeout=10000)
-            page5.get_by_text("Khớp trực tiếp").wait_for(state="visible", timeout=10000)
+            page5.get_by_text("ĐÃ CHẶN TỨC THÌ").first.wait_for(state="visible", timeout=15000)
+            page5.get_by_text("Khớp trực tiếp").first.wait_for(state="visible", timeout=15000)
             smooth_scroll(page5, 340, steps=6, step_ms=35)
             page5.wait_for_timeout(1200)
             maybe_capture(page5, screenshots_dir, "slide-closed-loop-blocked.png")

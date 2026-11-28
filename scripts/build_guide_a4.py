@@ -608,7 +608,7 @@ def build_guide_html(live_url: str) -> str:
             </div>
           </div>
           <p class="acc-tip">
-            <strong>Không gian <span class="mono">/secops</span>:</strong> Buồng điều hành điều tra thời gian thực, Tác nhân AI Gemini 2.5 Flash, Đồ thị Truy vết Liên đới, phát hành luật chặn toàn hệ thống và Mô phỏng tấn công an toàn.
+            <strong>Không gian <span class="mono">/secops</span>:</strong> Buồng điều hành điều tra thời gian thực, Tác nhân AI Gemini 3.5 Flash, Đồ thị Truy vết Liên đới, phát hành luật chặn toàn hệ thống và Mô phỏng tấn công an toàn.
           </p>
         </div>
       </div>
@@ -632,7 +632,7 @@ def build_guide_html(live_url: str) -> str:
             </div>
             <ul class="step-list">
               <li>Đăng nhập 1 chạm <strong>Nguyễn Minh Anh</strong> vào <span class="mono">/consumer</span>.</li>
-              <li>Bấm <strong>Ảnh mẫu: Biên lai giả mạo</strong> và chọn <strong>Phân tích mức độ an toàn ngay</strong> để xem Gemini 2.5 Flash Vision đọc ảnh biên lai giả.</li>
+              <li>Bấm <strong>Ảnh mẫu: Biên lai giả mạo</strong> và chọn <strong>Phân tích mức độ an toàn ngay</strong> để xem Gemini 3.5 Flash Vision đọc ảnh biên lai giả.</li>
               <li>Bấm <strong>Kịch bản: STK lừa đảo mới (Test vòng lặp)</strong> (STK <span class="mono">6677889900</span>) -&gt; Quét -&gt; Bấm <strong>Báo cáo ngay cho Đội Fintech SecOps</strong>.</li>
             </ul>
           </div>
@@ -730,7 +730,7 @@ def build_guide_html(live_url: str) -> str:
           <span>HMAC-SHA256 Webhook 300s, RBAC 401/403</span>
         </div>
         <div class="inv-pill">
-          <strong>Lõi AI Gemini 2.5 Flash</strong>
+          <strong>Lõi AI Gemini 3.5 Flash</strong>
           <span>Vision JSON, 5 Tools &amp; Fallback cục bộ</span>
         </div>
         <div class="inv-pill">

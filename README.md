@@ -12,13 +12,13 @@
 
 ### Ba trụ cột giá trị hợp nhất
 1. **Chủ đề 1 - Trợ lý AI Mua sắm & Tài chính cá nhân (Consumer AI Copilot):**
-   - Vận hành trên **Google Gemini 2.5 Flash** với cơ chế **Function Calling 5 công cụ thật** truy vấn trực tiếp cơ sở dữ liệu sổ cái kép và kho luật bảo vệ (`get_wallet_and_budget`, `get_recent_transactions`, `check_merchant_or_link_safety`, `run_prepayment_scam_shield`, `prepare_safe_transfer_draft`).
+   - Vận hành trên **Google Gemini 3.5 Flash** với cơ chế **Function Calling 5 công cụ thật** truy vấn trực tiếp cơ sở dữ liệu sổ cái kép và kho luật bảo vệ (`get_wallet_and_budget`, `get_recent_transactions`, `check_merchant_or_link_safety`, `run_prepayment_scam_shield`, `prepare_safe_transfer_draft`).
    - Tuân thủ tuyệt đối nguyên tắc **Human-in-the-Loop**: AI chỉ tra cứu ngân sách, đánh giá rủi ro cửa hàng/liên kết và lập *Phiếu Lệnh Thanh Toán Chờ Xác Nhận*; tuyệt đối không tự ý trừ tiền khi chưa có thao tác xác nhận trực tiếp từ người dùng kèm khóa chống trùng lặp `Idempotency-Key`.
 2. **Chủ đề 2 - Không gian Tương lai An ninh Mạng (Fintech SecOps Command Center):**
    - Buồng điều hành tập trung dành cho chuyên viên an ninh tài chính với hàng đợi vụ việc thời gian thực, phân quyền **RBAC fail-closed (`401`/`403`)**, **Đồ thị Truy vết Liên đới SVG** (kết nối IP, dấu vân tay thiết bị, số tài khoản, tên miền, hồ sơ vụ việc và luật chặn), thanh **Mô phỏng Tấn công An toàn** (HMAC Replay Attack, Brute-Force API, Đợt lừa đảo Shipper) và **Nhật ký Kiểm toán (Audit Log)** bất biến.
-   - Tích hợp **Tác nhân AI Điều tra (Gemini 2.5 Flash)** tự động phân tích chuỗi tấn công, chỉ ra nguyên nhân gốc rễ và tổng hợp sẵn mẫu luật chặn để chuyên viên phê duyệt 1 chạm.
+   - Tích hợp **Tác nhân AI Điều tra (Gemini 3.5 Flash)** tự động phân tích chuỗi tấn công, chỉ ra nguyên nhân gốc rễ và tổng hợp sẵn mẫu luật chặn để chuyên viên phê duyệt 1 chạm.
 3. **Chủ đề 3 - Lá chắn Chống Lừa Đảo Đa phương thức (Multimodal Anti-Scam Shield):**
-   - Kiểm tra cùng lúc tin nhắn SMS/Zalo/Email, đường dẫn website, số tài khoản ngân hàng và **ảnh chụp biên lai chuyển khoản / mã QR giả mạo** bằng **Gemini 2.5 Flash Vision** (xuất JSON Schema chuẩn hóa), kết hợp động cơ quy tắc tất định (Deterministic Rule Engine) phản hồi nhanh, chống giả mạo và kháng Prompt Injection.
+   - Kiểm tra cùng lúc tin nhắn SMS/Zalo/Email, đường dẫn website, số tài khoản ngân hàng và **ảnh chụp biên lai chuyển khoản / mã QR giả mạo** bằng **Gemini 3.5 Flash Vision** (xuất JSON Schema chuẩn hóa), kết hợp động cơ quy tắc tất định (Deterministic Rule Engine) phản hồi nhanh, chống giả mạo và kháng Prompt Injection.
    - Cho phép người dùng báo cáo chỉ dấu lừa đảo mới chỉ bằng 1 chạm để đẩy thẳng hồ sơ về Trung tâm Fintech SecOps.
 
 ### Đối tượng người dùng mục tiêu (Target Users)
@@ -39,7 +39,7 @@ AnTín xóa bỏ khoảng cách giữa người dùng cuối và trung tâm an n
                                            |
                                            v
 [2] AI Điều tra & Đồ thị Truy vết Liên đới (/secops)
-    Chuyên viên SecOps mở vụ việc -> Xem Đồ thị IP/Thiết bị/Tài khoản -> Chạy Gemini 2.5 Flash tổng hợp nguyên nhân & mẫu luật chặn
+    Chuyên viên SecOps mở vụ việc -> Xem Đồ thị IP/Thiết bị/Tài khoản -> Chạy Gemini 3.5 Flash tổng hợp nguyên nhân & mẫu luật chặn
                                            |
                                            v
 [3] Phê duyệt & Phát hành Luật 1 chạm (/api/secops/rules)
@@ -92,7 +92,7 @@ AnTín hỗ trợ 2 chế độ lưu trữ liền mạch không cần chỉnh s�
 # 1. Cài đặt phụ thuộc
 npm install
 
-# 2. Tạo tệp cấu hình môi trường từ mẫu (bổ sung GEMINI_API_KEY để kích hoạt Gemini 2.5 Flash thật)
+# 2. Tạo tệp cấu hình môi trường từ mẫu (bổ sung GEMINI_API_KEY để kích hoạt Gemini 3.5 Flash thật)
 cp .env.example .env.local
 
 # 3. Khởi chạy máy chủ phát triển tại http://localhost:3000
@@ -125,8 +125,8 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 1. Đẩy mã nguồn lên kho GitHub. Tạo **Web Service** trên [render.com](https://render.com) trỏ vào kho vừa tạo.
 2. Tạo **PostgreSQL** trên Render (hoặc Neon) và lấy chuỗi kết nối `DATABASE_URL` (Internal URL cho cùng Render Region).
 3. Trong **Render Dashboard -> Environment**, khai báo:
-   - `GEMINI_API_KEY`: Khóa API Google AI Studio cho Gemini 2.5 Flash.
-   - `GEMINI_MODEL`: `gemini-2.5-flash`
+   - `GEMINI_API_KEY`: Khóa API Google AI Studio cho Gemini 3.5 Flash.
+   - `GEMINI_MODEL`: `gemini-3.5-flash`
    - `DATABASE_URL`: Chuỗi kết nối PostgreSQL (`postgresql://...`).
    - `AUTH_SESSION_SECRET`: Chuỗi ngẫu nhiên bảo mật tối thiểu 32 ký tự.
    - `WEBHOOK_HMAC_SECRET`: Chuỗi bí mật ký HMAC-SHA256 cho cổng webhook.
@@ -148,7 +148,7 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 | :--- | :--- | :--- |
 | **Framework Full-stack** | Next.js 15 (App Router) + React 19 + TypeScript 5 | Giao diện SSR/CSR hiệu năng cao và hệ thống API Route Handlers đồng nhất. |
 | **Thiết kế & Giao diện** | Tailwind CSS v4 + Motion (`motion/react`) | Hệ thống thiết kế Sunlit Pearl / Deep Forest Emerald, hỗ trợ Chế độ Sáng/Tối và giảm chuyển động (`useReducedMotion`). |
-| **Lõi Trí tuệ Nhân tạo** | Google Gemini 2.5 Flash (`@google/genai`) | Phân tích đa phương thức ảnh/văn bản JSON Schema, Function Calling 5 công cụ tài chính và tác nhân điều tra SecOps. |
+| **Lõi Trí tuệ Nhân tạo** | Google Gemini 3.5 Flash (`@google/genai`) | Phân tích đa phương thức ảnh/văn bản JSON Schema, Function Calling 5 công cụ tài chính và tác nhân điều tra SecOps. |
 | **Cơ sở dữ liệu & Lưu trữ** | PostgreSQL (Render / Neon) + Local Atomic JSON-WAL (`pg` / `fs`) | Lưu trữ kép bền vững cho Sổ cái kép, Luật chặn, Hồ sơ SecOps, Sự kiện an ninh và Nhật ký kiểm toán. |
 | **Mật mã & An ninh** | Node.js `crypto` (`scrypt`, `HMAC-SHA256`, `timingSafeEqual`, `SHA-256`) + `zod` | Băm mật khẩu có salt, ký phiên cookie, kiểm tra chữ ký Webhook chống Replay, khóa Idempotency và xác thực lược đồ đầu vào. |
 | **Kiểm thử & Đảm bảo Chất lượng** | Vitest + Playwright (Python) + ESLint 9 | Kiểm thử đơn vị/tích hợp 7 kịch bản lõi và kiểm thử E2E thực tế 14 màn hình. |
@@ -166,7 +166,7 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 ### Bảng 3: Thư viện Mã nguồn mở (Open-Source Libraries - Đầy đủ từ `package.json`)
 | Tên thư viện | Nhóm | Phiên bản khai báo | Giấy phép | Mục đích sử dụng |
 | :--- | :--- | :--- | :--- | :--- |
-| `@google/genai` | dependencies | `^1.0.0` | Apache-2.0 | SDK chính thức kết nối mô hình Google Gemini 2.5 Flash (Vision, JSON Schema, Function Calling). |
+| `@google/genai` | dependencies | `^1.0.0` | Apache-2.0 | SDK chính thức kết nối mô hình Google Gemini 3.5 Flash (Vision, JSON Schema, Function Calling). |
 | `@phosphor-icons/react` | dependencies | `^2.1.7` | MIT | Bộ biểu tượng React hiện đại cho toàn bộ giao diện Consumer và SecOps. |
 | `motion` | dependencies | `^12.9.0` | MIT | Chuyển động giao diện mượt mà có hỗ trợ `useReducedMotion()`. |
 | `next` | dependencies | `^15.3.2` | MIT | Framework React full-stack (App Router, API Routes, tối ưu tải trang). |
@@ -191,7 +191,7 @@ AnTín hỗ trợ triển khai trên nhiều nền tảng cloud (Render, Vercel,
 ### Bảng 4: Công cụ AI đã dùng (AI Tools Disclosure)
 | Phân loại | Công cụ / Mô hình AI | Vai trò và phạm vi áp dụng |
 | :--- | :--- | :--- |
-| **Lõi AI trong Sản phẩm (Runtime)** | **Google Gemini 2.5 Flash** (qua `@google/genai`) | Vận hành trực tiếp 3 luồng cốt lõi: (1) Quét đa phương thức ảnh biên lai/SMS trả JSON Schema, (2) Trợ lý Tài chính Function Calling 5 công cụ thật, (3) Tác nhân Điều tra SecOps phân tích nguyên nhân gốc rễ và đề xuất luật chặn. |
+| **Lõi AI trong Sản phẩm (Runtime)** | **Google Gemini 3.5 Flash** (qua `@google/genai`) | Vận hành trực tiếp 3 luồng cốt lõi: (1) Quét đa phương thức ảnh biên lai/SMS trả JSON Schema, (2) Trợ lý Tài chính Function Calling 5 công cụ thật, (3) Tác nhân Điều tra SecOps phân tích nguyên nhân gốc rễ và đề xuất luật chặn. |
 | **Trợ lý Kỹ thuật Phát triển** | **Antigravity AI Engineering Assistant** | Hỗ trợ thiết kế kiến trúc hệ thống, sinh mã nguồn ứng dụng, xây dựng kịch bản kiểm thử tự động (Vitest & Playwright) và rà soát lỗ hổng bảo mật. |
 | **Công cụ Tạo Ảnh Tổng hợp** | **AI Image Generation** | Tạo ảnh minh họa không gian làm việc (`public/images/hero-workspace.jpg`) và 2 mẫu ảnh biên lai/SMS giả mạo hoàn toàn tổng hợp (`public/samples/*.jpg`), đảm bảo không lộ thông tin cá nhân thật. |
 | **Công cụ Giọng đọc Video Demo** | **Microsoft Edge Neural TTS (`vi-VN-HoaiMyNeural` / `vi-VN-NamMinhNeural`)** | Tổng hợp giọng thuyết minh tiếng Việt tự nhiên, rõ ràng cho video giới thiệu và minh họa thao tác trực tiếp trên sản phẩm. |
@@ -214,7 +214,7 @@ antin-fintech-workspace/
 │   │   └── api/                           # 17 API routes (auth, consumer, scam, assistant, secops, demo, health)
 │   ├── components/                        # Thành phần UI theo miền Consumer, SecOps, Landing, Shared
 │   └── lib/
-│       ├── ai/                            # Lõi Gemini 2.5 Flash (Vision, Copilot 5 tools, SecOps Investigator)
+│       ├── ai/                            # Lõi Gemini 3.5 Flash (Vision, Copilot 5 tools, SecOps Investigator)
 │       ├── auth/                          # scrypt, HMAC session cookie, RBAC, sliding-window rate limit
 │       ├── db/                            # Dual persistence (Cloud PostgreSQL + Atomic JSON-WAL) & seed/reset
 │       ├── fintech/                       # Double-Entry Ledger, Idempotency-Key SHA-256, Webhook HMAC-SHA256

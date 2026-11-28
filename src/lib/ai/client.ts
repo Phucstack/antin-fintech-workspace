@@ -39,7 +39,7 @@ export function isGeminiConfigured(): boolean {
 }
 
 export function getGeminiModelName(): string {
-  return process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
+  return process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
 }
 
 let cachedWorkingModel: string | null = null;
@@ -58,8 +58,8 @@ export function getCandidateGeminiModels(): string[] {
   const ordered = [
     cachedWorkingModel,
     process.env.GEMINI_MODEL?.trim() || null,
-    "gemini-3.8-flash",
     "gemini-3.5-flash",
+    "gemini-3.8-flash",
     "gemini-3.0-flash",
     "gemini-2.5-flash",
     "gemini-flash-latest",
